@@ -301,7 +301,7 @@ class HexapodKinematics:
         b = rb.apply([0,1,0])
         c = rc.apply([0,0,1])
 
-        for i, tower, arm2, joint in zip(range(6), self.towers, self.arm2):
+        for i, tower, arm2, joint in zip(range(6), self.towers, self.arm2, self.joints):
             tx,ty = tower
             j = rj.apply(joint)
 
