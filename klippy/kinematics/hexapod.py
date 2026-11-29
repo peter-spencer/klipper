@@ -259,7 +259,10 @@ class HexapodKinematics:
     # Get the Jacobian matrix for change in stepper positions as a function of effector coordinates
     # Coordinates is a list or tuple of 3 floats for X,Y,Z coordinates and A,B,C Euler angles, while
     # delta_position is half of the amount of displacement for calculating the derivatives.
-    def get_jacobian(self, coordinates, delta_position = 0.001, delta_rotation = 0.001):
+    def get_jacobian(self, coordinates):
+        return self.get_analytical_jacobian(coordinates)
+
+    def get_numerical_jacobian(self, coordinates, delta_position = 0.001, delta_rotation = 0.001):
         coordinates = np.array(coordinates)
                 
         # Declare the matrix for the result
@@ -279,6 +282,58 @@ class HexapodKinematics:
             jacT[axis,:] = (positive-negative) / (2*delta[axis])
 
         return jacT.T
+
+    # Analytical Jacobian matrix
+    def get_analytical_jacobian(self, coordinates):
+        # Expand coordinates for clarity, z is not used in this geometry
+        x,y,_,a,b,c = coordinates
+        
+        # Declare the matrix for the result
+        jac = np.ones(shape=(6,6))
+
+        # Define rotations needed
+        rb = scipy.spatial.transform.Rotation.from_euler('X', [a], degrees=True)
+        rc = scipy.spatial.transform.Rotation.from_euler('XY', [a,b], degrees=True)
+        rj = scipy.spatial.transform.Rotation.from_euler('XYZ', [a,b,c], degrees=True)
+
+        # Define rotated axes
+        a = [1,0,0]
+        b = rb.apply([0,1,0])
+        c = rc.apply([0,0,1])
+
+        for i, tower, arm2, joint in zip(range(6), self.towers, self.arm2):
+            tx,ty = tower
+            j = rj.apply(joint)
+
+            # The vector of the arm projected onto the (x,y) plane
+            arm = [tx - j[0] - x, ty - j[1] - y, 0.0]
+
+            # Add in the component of the vertical height of the arm
+            arm[2] = np.sqrt(arm2 - arm[0]**2 - arm[1]**2)
+
+            # Derivative of the vertical component of the arm vector
+            # with respect to coordinates and joint positions
+            darm_dx = 2*arm[0]/arm[2]
+            darm_dy = 2*arm[1]/arm[2]
+            darm_dz = 1.0
+            darm_dj = [darm_dx, darm_dy, darm_dz]
+
+            # Derivative of joint positions with respect to rotations
+            dj_da = np.cross(a,j)
+            dj_db = np.cross(b,j)
+            dj_dc = np.cross(c,j)
+
+            # Derivatives of vertical component of the arm vector with
+            # respect to coordinate rotations
+            darm_da = np.sum(darm_dj * dj_da)
+            darm_db = np.sum(darm_dj * dj_db)
+            darm_dc = np.sum(darm_dj * dj_dc)
+
+            # This actuator's line in the Jacobian matrix
+            jac[i,:] = [darm_dx, darm_dy, darm_dz, darm_da, darm_db, darm_dc]
+
+        return jac
+
 
     # Calculate the cartesian coordinates for a given set of stepper positions
     def _actuator_to_cartesian(self, spos, initial_guess=None):        
