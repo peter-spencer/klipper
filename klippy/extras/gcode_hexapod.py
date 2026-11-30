@@ -83,10 +83,10 @@ class HexapodGCode:
         response = ""
 
         for i in range(len(steppers)):
-            response += f"{steppers[i].get_name}: " \
-                + "tower_X:{kin.towers[i][0]} tower_X:{kin.towers[i][1]} tower_Z:{kin.endstops[i]} " \
-                + "arm_length:{kin.arm_lengths[i]} " \
-                + "joint_X:{kin.joints[i][0]} joint_Y:{kin.joints[i][1]} joint_Z:{kin.joints[i][2]} \n"
+            response += f"{steppers[i].get_name()}: " \
+                + f"tower_X:{kin.towers[i][0]} tower_X:{kin.towers[i][1]} tower_Z:{kin.endstops[i]} " \
+                + f"arm_length:{kin.arm_lengths[i]} " \
+                + f"joint_X:{kin.joints[i][0]} joint_Y:{kin.joints[i][1]} joint_Z:{kin.joints[i][2]} \n"
 
         gcmd.respond_info(response)
 
