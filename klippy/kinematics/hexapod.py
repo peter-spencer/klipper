@@ -292,18 +292,18 @@ class HexapodKinematics:
         jac = np.ones(shape=(6,6))
 
         # Define rotations needed
-        rb = scipy.spatial.transform.Rotation.from_euler('X', [a], degrees=True)
-        rc = scipy.spatial.transform.Rotation.from_euler('XY', [a,b], degrees=True)
-        rj = scipy.spatial.transform.Rotation.from_euler('XYZ', [a,b,c], degrees=True)
+        rotA = scipy.spatial.transform.Rotation.from_euler('X', [a], degrees=True)
+        rotB = scipy.spatial.transform.Rotation.from_euler('XY', [a,b], degrees=True)
+        rotC = scipy.spatial.transform.Rotation.from_euler('XYZ', [a,b,c], degrees=True)
 
         # Define rotated axes
-        a = [1,0,0]
-        b = rb.apply([0,1,0])
-        c = rc.apply([0,0,1])
+        ra = rotA.apply([1,0,0])
+        rb = rotB.apply([0,1,0])
+        rc = rotC.apply([0,0,1])
 
         for i, tower, arm2, joint in zip(range(6), self.towers, self.arm2, self.joints):
             tx,ty = tower
-            j = rj.apply(joint)
+            j = rotC.apply(joint)
 
             # The vector of the arm projected onto the (x,y) plane
             arm = [tx - j[0] - x, ty - j[1] - y, 0.0]
@@ -319,9 +319,9 @@ class HexapodKinematics:
             darm_dj = [darm_dx, darm_dy, darm_dz]
 
             # Derivative of joint positions with respect to rotations
-            dj_da = np.cross(a,j)
-            dj_db = np.cross(b,j)
-            dj_dc = np.cross(c,j)
+            dj_da = np.cross(ra,j)
+            dj_db = np.cross(rb,j)
+            dj_dc = np.cross(rc,j)
 
             # Derivatives of vertical component of the arm vector with
             # respect to coordinate rotations
