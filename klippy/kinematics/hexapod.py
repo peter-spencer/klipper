@@ -179,15 +179,16 @@ class HexapodKinematics:
         default_tower_angles = [ (a-c)%360.0, (a+c)%360.0, (a+b-c)%360.0, (a+b+c)%360.0, (a+2*b-c)%360.0, (a+2*b+c)%360.0 ]
 
         # Now calculate the specific angles and positions of the towers
+        # Override positions with (X,Y,Z) coordinates if they're given
         self.angles = [sconfig.getfloat('angle', angle)
                         for sconfig, angle in zip(self.stepper_configs, default_tower_angles)]
-        self.towers = [(math.cos(math.radians(angle)) * self.radius,
-                        math.sin(math.radians(angle)) * self.radius)
-                        for angle in self.angles]
+        self.towers = [(sconfig.getfloat('tower_x',math.cos(math.radians(angle)) * self.radius),
+                        sconfig.getfloat('tower_y',math.sin(math.radians(angle)) * self.radius))
+                        for sconfig, angle in zip(self.stepper_configs, default_tower_angles)]
 
-        logging.info(
-                    "Axis tower angles: %.2f, %.2f, %.2f, %.2f, %.2f, %.2f degrees"
-                    % (self.angles[0],self.angles[1],self.angles[2],self.angles[3],self.angles[4],self.angles[5]))
+        # logging.info(
+        #             "Axis tower angles: %.2f, %.2f, %.2f, %.2f, %.2f, %.2f degrees"
+        #             % (self.angles[0],self.angles[1],self.angles[2],self.angles[3],self.angles[4],self.angles[5]))
 
     def _calculate_effector_joints(self, offset_angle = 0):
         self.offset_angle = offset_angle
@@ -201,16 +202,17 @@ class HexapodKinematics:
         default_joint_angles = [ (a+c)%360.0, (a+b-c)%360.0, (a+b+c)%360.0, (a+2*b-c)%360.0, (a+2*b+c)%360.0, (a-c)%360.0 ]
 
         # Now calculate the specific angles and positions of the towers
+        # Override positions with (X,Y,Z) coordinates if they're given
         joint_angles = [sconfig.getfloat('effector_angle', angle)
                         for sconfig, angle in zip(self.stepper_configs, default_joint_angles)]
-        self.joints = [(math.cos(math.radians(angle)) * effector_radius,
-                        math.sin(math.radians(angle)) * effector_radius,
-                        effector_z)
-                        for angle in joint_angles]
+        self.joints = [(sconfig.getfloat('effector_x', math.cos(math.radians(angle)) * effector_radius),
+                        sconfig.getfloat('effector_y', math.sin(math.radians(angle)) * effector_radius),
+                        sconfig.getfloat('effector_z', effector_z))
+                        for sconfig, angle in zip(self.stepper_configs, joint_angles)]
 
-        logging.info(
-                    "Effector joint angles: %.2f, %.2f, %.2f, %.2f, %.2f, %.2f degrees"
-                    % (joint_angles[0],joint_angles[1],joint_angles[2],joint_angles[3],joint_angles[4],joint_angles[5]))
+        # logging.info(
+        #             "Effector joint angles: %.2f, %.2f, %.2f, %.2f, %.2f, %.2f degrees"
+        #             % (joint_angles[0],joint_angles[1],joint_angles[2],joint_angles[3],joint_angles[4],joint_angles[5]))
 
     # Get the stepper motor positions    
     def get_steppers(self):

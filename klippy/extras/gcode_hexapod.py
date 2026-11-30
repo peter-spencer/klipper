@@ -90,5 +90,64 @@ class HexapodGCode:
 
         gcmd.respond_info(response)
 
+    def gcode_SET_GEOMETRY(self, gcmd):
+        """Set printer geometry ready to be saved to the config file"""
+
+        toolhead = self.printer.lookup_object('toolhead', None)
+        if toolhead is None:
+            raise gcmd.error("Printer not ready")
+        kin = toolhead.get_kinematics()
+        steppers = kin.get_steppers()
+        config = self.printer.lookup_object('configfile')
+        
+        info = {}
+
+        args = {'STEPPER': 1, 'TOWER': 3, 'EFFECTOR': 3, 'ARM_LENGTH': 1}
+        for name, count in args.items():
+            data = gcmd.get(name, None)
+            if data is None:
+                continue
+            try:
+                if name == 'STEPPER':
+                    if data in [stepper.get_name() for stepper in steppers]:
+                        parts = data
+                        count = len(parts)
+                    else:
+                        raise gcmd.error("Invalid stepper name '%s'" % (data))
+                else:
+                    parts = list(map(float, data.split(',')))
+            except:
+                raise gcmd.error("Unable to parse parameter '%s'" % (name,))
+            if len(parts) != count:
+                raise gcmd.error("Parameter '%s' must have %d values"
+                                    % (name, count))
+            info[name] = parts
+            logging.info("SET_GEOMETRY %s = %s", name, parts)
+
+        if 'STEPPER' not in info:
+            raise gcmd.error("The stepper to configure must be specified with STEPPER=<stepper_name>")
+
+        if 'ARM_LENGTH' in info:
+            if info['ARM_LENGTH'] <= 0.0:
+                raise gcmd.error("The ARM_LENGTH cannot be zero or negative")
+
+            config.set(info['STEPPER'], 'arm_length', info['ARM_LENGTH'])
+
+        if 'TOWER' in info:
+            x,y,z = info['TOWER']
+            config.set(info['STEPPER'], 'tower_x', x)
+            config.set(info['STEPPER'], 'tower_y', y)
+            config.set(info['STEPPER'], 'endstop', z)
+
+        if 'EFFECTOR' in info:
+            x,y,z = info['TOWER']
+            config.set(info['STEPPER'], 'effector_x', x)
+            config.set(info['STEPPER'], 'effector_y', y)
+            config.set(info['STEPPER'], 'effector_z', z)
+
+        gcmd.respond_info(
+            "The SAVE_CONFIG command will update the printer config file\n"
+            "with these parameters and restart the printer.")
+
 def load_config(config):
     return HexapodGCode(config)
