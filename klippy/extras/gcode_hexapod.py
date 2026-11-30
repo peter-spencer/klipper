@@ -84,7 +84,7 @@ class HexapodGCode:
 
         for i in range(len(steppers)):
             response += f"{steppers[i].get_name()}: " \
-                + f"tower_X:{kin.towers[i][0]} tower_X:{kin.towers[i][1]} tower_Z:{kin.endstops[i]} " \
+                + f"tower_X:{kin.towers[i][0]} tower_Y:{kin.towers[i][1]} tower_Z:{kin.endstops[i]} " \
                 + f"arm_length:{kin.arm_lengths[i]} " \
                 + f"joint_X:{kin.joints[i][0]} joint_Y:{kin.joints[i][1]} joint_Z:{kin.joints[i][2]} \n"
 
