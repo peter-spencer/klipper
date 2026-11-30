@@ -128,10 +128,10 @@ class HexapodGCode:
             raise gcmd.error("The stepper to configure must be specified with STEPPER=<stepper_name>")
 
         if 'ARM_LENGTH' in info:
-            if info['ARM_LENGTH'] <= 0.0:
+            if info['ARM_LENGTH'][0] <= 0.0:
                 raise gcmd.error("The ARM_LENGTH cannot be zero or negative")
 
-            config.set(info['STEPPER'], 'arm_length', info['ARM_LENGTH'])
+            config.set(info['STEPPER'], 'arm_length', info['ARM_LENGTH'][0])
 
         if 'TOWER' in info:
             x,y,z = info['TOWER']
@@ -140,7 +140,7 @@ class HexapodGCode:
             config.set(info['STEPPER'], 'endstop', z)
 
         if 'EFFECTOR' in info:
-            x,y,z = info['TOWER']
+            x,y,z = info['EFFECTOR']
             config.set(info['STEPPER'], 'effector_x', x)
             config.set(info['STEPPER'], 'effector_y', y)
             config.set(info['STEPPER'], 'effector_z', z)
