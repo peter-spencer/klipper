@@ -67,9 +67,28 @@ class HexapodGCode:
 
         gcmd.respond_info("kinematic: %s\ntoolhead: %s" % (pos, toolhead_pos))
 
-    # def gcode_SET_ROTATION_MOVE(self, gcmd):
-    #     """Setup the rotational part of a 6D printer move."""
-    #     pass
+    def gcode_GET_GEOMETRY(self, gcmd):
+        """Returns the current printer geometry information."""
+        
+        toolhead = self.printer.lookup_object('toolhead', None)
+        if toolhead is None:
+            raise gcmd.error("Printer not ready")
+        kin = toolhead.get_kinematics()
+        steppers = kin.get_steppers()
+
+        # # Get current z-offset
+        # cinfo = [(s.get_name(), s.get_commanded_position()) for s in steppers]
+        # z_pos = kin.calc_position(dict(cinfo))[2]
+
+        response = ""
+
+        for i in range(len(steppers)):
+            response += f"{steppers[i].get_name}: " \
+                + "tower_X:{kin.towers[i][0]} tower_X:{kin.towers[i][1]} tower_Z:{kin.endstops[i]} " \
+                + "arm_length:{kin.arm_lengths[i]} " \
+                + "joint_X:{kin.joints[i][0]} joint_Y:{kin.joints[i][1]} joint_Z:{kin.joints[i][2]} \n"
+
+        gcmd.respond_info(response)
 
 def load_config(config):
     return HexapodGCode(config)
