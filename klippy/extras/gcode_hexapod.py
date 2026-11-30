@@ -137,7 +137,7 @@ class HexapodGCode:
             x,y,z = info['TOWER']
             config.set(info['STEPPER'], 'tower_x', x)
             config.set(info['STEPPER'], 'tower_y', y)
-            config.set(info['STEPPER'], 'endstop', z)
+            config.set(info['STEPPER'], 'tower_z', z)
 
         if 'EFFECTOR' in info:
             x,y,z = info['EFFECTOR']

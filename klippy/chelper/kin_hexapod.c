@@ -278,7 +278,7 @@ static double hexapod_stepper_calc_position(struct stepper_kinematics *sk, struc
     // Calculate X,Y,Z offset between effector joint and printer rail
     double dx = ds->tower.x - (effector_position.x + ds->joint_actual.x);
     double dy = ds->tower.y - (effector_position.y + ds->joint_actual.y);
-    double dz = effector_position.z + ds->joint_actual.z;
+    double dz = ds->tower.z + effector_position.z + ds->joint_actual.z;
 
     // Calculate the correct position for the printer rail at this point in the move
     return sqrt(ds->arm2 - dx*dx - dy*dy) + dz;

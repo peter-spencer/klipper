@@ -115,7 +115,7 @@ class HexapodKinematics:
 
         # Setup the iterative solver (for converting XYZ move into stepper movements)
         for r, a, t, es, j in zip(self.rails, self.arm2, self.towers, self.abs_endstops, self.joints):
-            r.setup_itersolve('hexapod_stepper_alloc', a, t[0], t[1], es, j[0], j[1], j[2])
+            r.setup_itersolve('hexapod_stepper_alloc', a, t[0], t[1], t[2], j[0], j[1], j[2])
         
         # Setup trapezoidal generator / look-ahead queue
         for s in self.get_steppers():
@@ -126,7 +126,7 @@ class HexapodKinematics:
         # height of the nozzle above the heated bed (in mm), the absolute endstop is
         # that stepper's position along its rail when homed.
         self.endstops = [rail.get_homing_info().position_endstop for rail in self.rails]
-        self.abs_endstops = [self._cartesian_to_actuator((0., 0., endstop, 0., 0., 0.), arm2, tower, joint)
+        self.abs_endstops = [self._cartesian_to_actuator((0., 0., endstop - tower[2], 0., 0., 0.), arm2, tower, joint)
                                 for endstop, arm2, tower, joint in zip(self.endstops, self.arm2, self.towers, self.joints)]
 
         # Minimum position the steppers can go down to
@@ -183,7 +183,8 @@ class HexapodKinematics:
         self.angles = [sconfig.getfloat('angle', angle)
                         for sconfig, angle in zip(self.stepper_configs, default_tower_angles)]
         self.towers = [(sconfig.getfloat('tower_x',math.cos(math.radians(angle)) * self.radius),
-                        sconfig.getfloat('tower_y',math.sin(math.radians(angle)) * self.radius))
+                        sconfig.getfloat('tower_y',math.sin(math.radians(angle)) * self.radius),
+                        sconfig.getfloat('tower_z',0.0))
                         for sconfig, angle in zip(self.stepper_configs, default_tower_angles)]
 
         # logging.info(
@@ -233,7 +234,7 @@ class HexapodKinematics:
     # tower position, and joint position at the specified coordinates
     def _cartesian_to_actuator(self, coordinates, arm2, tower, joint):
         # 2D position without orientation
-        tx, ty = tower
+        tx, ty, tz = tower
 
         # 3D positions without orientation
         x, y, z, a, b, c = coordinates
@@ -243,7 +244,7 @@ class HexapodKinematics:
         jx, jy, jz = r.apply(joint)
 
         return float(np.sqrt(arm2 - (tx - jx - x)**2 
-                              - (ty - jy - y)**2) + jz + z)
+                              - (ty - jy - y)**2) + tz + jz + z)
 
     # Return a list of stepper positions for the given effector coordinates
     def calc_actuator(self, coordinates):
@@ -304,7 +305,7 @@ class HexapodKinematics:
         rc = rotC.apply([0,0,1])
 
         for i, tower, arm2, joint in zip(range(6), self.towers, self.arm2, self.joints):
-            tx,ty = tower
+            tx,ty,_ = tower
             j = rotC.apply(joint)
 
             # The vector of the arm projected onto the (x,y) plane
