@@ -319,9 +319,9 @@ class HexapodKinematics:
             darm_dj = [darm_dx, darm_dy, darm_dz]
 
             # Derivative of joint positions with respect to rotations
-            dj_da = 180 / np.pi * np.cross(ra,j)
-            dj_db = 180 / np.pi * np.cross(rb,j)
-            dj_dc = 180 / np.pi * np.cross(rc,j)
+            dj_da = np.pi / 180.0 * np.cross(ra,j)
+            dj_db = np.pi / 180.0 * np.cross(rb,j)
+            dj_dc = np.pi / 180.0 * np.cross(rc,j)
 
             # Derivatives of vertical component of the arm vector with
             # respect to coordinate rotations
