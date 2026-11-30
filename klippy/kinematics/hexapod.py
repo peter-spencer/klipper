@@ -351,21 +351,24 @@ class HexapodKinematics:
                 current_guess[0],current_guess[1],current_guess[2],current_guess[3],current_guess[4],current_guess[5]))
 
             # Refine the cartesian coordinates guess using the Newton-Raphson method
-            new_guess = current_guess - np.matmul(np.linalg.inv(self.get_jacobian(current_guess))
-                                                  , np.array(self.calc_actuator(current_guess)) - spos)
+            delta = np.matmul(np.linalg.inv(self.get_jacobian(current_guess))
+                        , np.array(self.calc_actuator(current_guess)) - spos)
+            new_guess = current_guess - delta
 
             # Calculate the size of the change during this iteration
-            delta = np.sum(np.abs((current_guess-new_guess)/(current_guess+new_guess)))
+            delta_abs = np.sum(np.abs(delta))
+            logging.info("Delta absolute = %g: (%.3f,%.3f,%.3f) mm, (%.3f,%.3f,%.3f) deg" % (delta_abs,
+                delta[0],delta[1],delta[2],delta[3],delta[4],delta[5]))
 
             # Test for successful convergence to stop the solver
-            if delta <= self.solver_convergence:
-                logging.info("Convergence criterion achieved: %g < %g" % (delta, self.solver_convergence))
+            if delta_abs <= self.solver_convergence:
+                logging.info("Convergence criterion achieved: %g < %g" % (delta_abs, self.solver_convergence))
                 break
             
             # Setup for next iteration
             current_guess = new_guess
         else:
-            logging.info("Forward Kinematics did not converge, achieved %g > %g after %d iterations."%(delta, self.solver_convergence,self.solver_max_iterations))
+            logging.info("Forward Kinematics did not converge, achieved %g > %g after %d iterations."%(delta_abs, self.solver_convergence,self.solver_max_iterations))
 
         logging.info("Cartesian coordinates calculated to be (%.3f,%.3f,%.3f) mm, (%.3f,%.3f,%.3f) deg" % (
                 current_guess[0],current_guess[1],current_guess[2],current_guess[3],current_guess[4],current_guess[5]))
